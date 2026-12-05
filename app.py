@@ -2,11 +2,10 @@ import streamlit as st
 
 st.set_page_config(page_title="Terminale D - Réussite")
 
-# --- On garde le compte en mémoire ---
 if "compte" not in st.session_state:
     st.session_state.compte = None
 
-# --- PAGE D'ACCUEIL ---
+# --- PAGE D'ACCUEIL + COMPTE ---
 if st.session_state.compte is None:
     st.title("🎓 Terminale D - Réussite")
     st.write("Apprendre + Jouer + Progresser")
@@ -25,18 +24,15 @@ if st.session_state.compte is None:
             st.rerun()
         else:
             st.warning("Remplis tout : Nom, Prénom, Pseudo, Mot de passe")
-
     st.write("⚠️ À faire vérifier par ton prof, c'est lui qui a raison")
 
 else:
-    # --- PAGE QUIZ ---
     c = st.session_state.compte
     st.title(f"Salut {c['prenom']} ! 👋")
     st.write(f"Pseudo : **{c['pseudo']}** | Classe : **{c['classe']}**")
     if st.button("Se déconnecter"):
         st.session_state.compte = None
         st.rerun()
-
     st.write("---")
 
     QUIZ = {
@@ -52,7 +48,18 @@ else:
         ("Le théorème des valeurs intermédiaires sert à :", ["Montrer l'existence d'une solution de f(x)=m", "Calculer une dérivée", "Trouver une limite", "Dessiner une courbe"], "Montrer l'existence d'une solution de f(x)=m"),
         ("Une fonction continue sur [a,b] et strictement monotone est :", ["Une bijection", "Une constante", "Périodique", "Discontinue"], "Une bijection"),
     ],
-    "Maths 2 - Étude de fonctions": [("Si f'(x) > 0, alors f est :", ["Croissante", "Décroissante", "Constante", "Périodique"], "Croissante")],
+    "Maths 2 - Étude de fonctions": [
+        ("Si f'(x) > 0 sur un intervalle, f est :", ["Croissante", "Décroissante", "Constante", "Périodique"], "Croissante"),
+        ("Si f'(x) < 0 sur un intervalle, f est :", ["Croissante", "Décroissante", "Constante", "Périodique"], "Décroissante"),
+        ("Un point où f' s'annule en changeant de signe est :", ["Un extremum", "Une asymptote", "Un point de discontinuité", "Un zéro"], "Un extremum"),
+        ("Si f'(x) = 0 et f'' (x) > 0, on a un :", ["Maximum", "Minimum", "Point d'inflexion", "Rien"], "Minimum"),
+        ("Une asymptote verticale a pour équation :", ["x = a", "y = a", "y = ax + b", "y = 0"], "x = a"),
+        ("Une asymptote horizontale a pour équation :", ["x = a", "y = l", "y = ax + b", "x = 0"], "y = l"),
+        ("La courbe de f et celle de f' : f' donne :", ["Les variations de f", "La valeur de f", "L'aire", "Le volume"], "Les variations de f"),
+        ("Pour étudier f, on commence par :", ["Son ensemble de définition", "Sa dérivée seconde", "Son graphe", "Son inverse"], "Son ensemble de définition"),
+        ("Si lim f(x) = +infini quand x -> a, la droite x = a est :", ["Asymptote verticale", "Asymptote horizontale", "Tangente", "Sécante"], "Asymptote verticale"),
+        ("Le tableau de variation résume :", ["Les limites et les variations", "Les couleurs", "Les valeurs de x", "Les unités"], "Les limites et les variations"),
+    ],
     "Maths 3 - Nombres complexes": [("Que vaut i² ?", ["1", "-1", "0", "i"], "-1")],
     "Maths 4 - Log, Exp, Puissance": [("Que vaut ln(e) ?", ["0", "1", "e", "10"], "1")],
     "Maths 5 - Similitudes directes": [("Une similitude directe :", ["Conserve les angles orientés", "Inverse les angles", "Change les angles", "Supprime les angles"], "Conserve les angles orientés")],
