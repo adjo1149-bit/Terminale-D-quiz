@@ -5,17 +5,14 @@ import random
 import time
 from datetime import datetime, date
 st.set_page_config(page_title="Terminale D - Reussite", layout="wide")
-
 def charger(nom, defaut):
     if os.path.exists(nom):
         with open(nom, "r") as f:
             return json.load(f)
     return defaut
-
 def sauvegarder(nom, data):
     with open(nom, "w") as f:
         json.dump(data, f)
-
 if "compte" not in st.session_state:
     st.session_state.compte = None
 if "comptes_crees" not in st.session_state:
@@ -26,7 +23,6 @@ if "page" not in st.session_state:
     st.session_state.page = "Quiz"
 if "debut_session" not in st.session_state:
     st.session_state.debut_session = time.time()
-
 def classement_general():
     totaux = {}
     for s in st.session_state.classement:
@@ -39,14 +35,12 @@ def classement_general():
         v["moyenne"] = round(v["total"] / v["nb_quiz"], 1) if v["nb_quiz"] > 0 else 0
     liste = sorted(totaux.values(), key=lambda x: (x["total"], x["moyenne"]), reverse=True)
     return liste
-
 def mon_rang(pseudo):
     liste = classement_general()
     for i, u in enumerate(liste):
         if u["pseudo"] == pseudo:
             return i+1, u, len(liste)
     return None, None, len(liste)
-
 if st.session_state.compte is None:
     st.title("Terminale D - Reussite")
     st.write("Apprendre + Jouer + Progresser")
@@ -81,7 +75,6 @@ if st.session_state.compte is None:
             else:
                 st.error("Pseudo ou mot de passe faux")
     st.write("A faire verifier par ton prof")
-
 if st.session_state.compte is not None:
     c = st.session_state.compte
     temps_data = charger("temps.json", {})
@@ -157,7 +150,7 @@ if st.session_state.compte is not None:
             for i, u in enumerate(liste):
                 toi = " <- C'EST TOI" if u["pseudo"] == c['pseudo'] else ""
                 st.write(f"{i+1}. {u['pseudo']} - Total : {u['total']} pts | Moyenne : {u['moyenne']}/10 | Quiz : {u['nb_quiz']}{toi}")
-   if st.session_state.page == "Quiz":
+    if st.session_state.page == "Quiz":
         QUIZ = {
         "Maths 1 - Limites, Continuite, Suites, Derivation": [
             ("Si f est derivable en a, alors f est :", ["Continue en a", "Discontinue en a", "Constante", "Non definie"], "Continue en a"),
