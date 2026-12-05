@@ -1,20 +1,21 @@
 import streamlit as st
-st.set_page_config(page_title="Terminale D - Réussite")
+st.set_page_config(page_title="Terminale D - Réussite", layout="wide")
 
 if "compte" not in st.session_state:
     st.session_state.compte = None
 if "comptes_crees" not in st.session_state:
     st.session_state.comptes_crees = {}
 if "classement" not in st.session_state:
-    st.session_state.classement = []  # liste des scores
+    st.session_state.classement = []
+if "page" not in st.session_state:
+    st.session_state.page = "Quiz"
 
-# --- PAGE D'ACCUEIL ---
+# --- PAGE D'ACCUEIL + CONNEXION ---
 if st.session_state.compte is None:
     st.title("🎓 Terminale D - Réussite")
     st.write("Apprendre + Jouer + Progresser")
     st.write("---")
     choix = st.radio("Tu as déjà un compte ?", ["Non, je crée mon compte", "Oui, j'ai déjà un compte"])
-
     if choix == "Non, je crée mon compte":
         st.subheader("Créer mon compte")
         nom = st.text_input("Nom")
@@ -25,7 +26,7 @@ if st.session_state.compte is None:
         if st.button("Créer mon compte et commencer"):
             if nom and prenom and pseudo and mdp:
                 if pseudo in st.session_state.comptes_crees:
-                    st.warning("Ce pseudo existe déjà, choisis un autre")
+                    st.warning("Ce pseudo existe déjà")
                 else:
                     st.session_state.comptes_crees[pseudo] = {"nom": nom, "prenom": prenom, "classe": classe, "pseudo": pseudo, "mdp": mdp}
                     st.session_state.compte = st.session_state.comptes_crees[pseudo]
@@ -46,26 +47,48 @@ if st.session_state.compte is None:
 
 else:
     c = st.session_state.compte
-    st.title(f"Salut {c['prenom']} ! 👋")
-    st.write(f"Pseudo : **{c['pseudo']}** | Classe : **{c['classe']}**")
-    if st.button("Se déconnecter"):
-        st.session_state.compte = None
-        st.rerun()
+
+    # --- MENU EN HAUT COMME LES VRAIS SITES ---
+    col1, col2, col3, col4 = st.columns(4)
+    with col1:
+        if st.button("🏠 Accueil"):
+            st.session_state.page = "Accueil"
+            st.rerun()
+    with col2:
+        if st.button("📝 Quiz"):
+            st.session_state.page = "Quiz"
+            st.rerun()
+    with col3:
+        if st.button("🏆 Classement"):
+            st.session_state.page = "Classement"
+            st.rerun()
+    with col4:
+        if st.button("🚪 Déconnexion"):
+            st.session_state.compte = None
+            st.rerun()
     st.write("---")
+    st.write(f"Connecté : **{c['pseudo']}** | Classe : **{c['classe']}**")
 
-    # Menu
-    menu = st.selectbox("Que veux-tu faire ?", ["Faire un Quiz", "Voir le Classement"])
+    # --- PAGE ACCUEIL ---
+    if st.session_state.page == "Accueil":
+        st.title(f"Salut {c['prenom']} ! 👋")
+        st.write("Bienvenue sur **Terminale D - Réussite**")
+        st.write("Choisis un Quiz en haut, fais ton score, et monte dans le Classement !")
+        st.write("Maths 1 : 10 questions ✅")
+        st.write("Maths 2 : 10 questions ✅")
+        st.write("Maths 3 : 10 questions ✅")
 
-    if menu == "Voir le Classement":
-        st.subheader("🏆 Classement de la classe")
+    # --- PAGE CLASSEMENT ---
+    elif st.session_state.page == "Classement":
+        st.title("🏆 Classement")
         if len(st.session_state.classement) == 0:
             st.write("Pas encore de score. Fais un quiz !")
         else:
-            # On trie du plus grand au plus petit
             tri = sorted(st.session_state.classement, key=lambda x: x["score"], reverse=True)
             for i, s in enumerate(tri):
                 st.write(f"{i+1}. **{s['pseudo']}** - {s['chapitre']} : {s['score']}/10")
 
+    # --- PAGE QUIZ ---
     else:
         QUIZ = {
         "Maths 1 - Limites, Continuité, Suites, Dérivation": [
@@ -92,8 +115,21 @@ else:
             ("Si lim f(x) = +infini quand x -> a, la droite x = a est :", ["Asymptote verticale", "Asymptote horizontale", "Tangente", "Sécante"], "Asymptote verticale"),
             ("Le tableau de variation résume :", ["Les limites et les variations", "Les couleurs", "Les valeurs de x", "Les unités"], "Les limites et les variations"),
         ],
+        "Maths 3 - Nombres complexes": [
+            ("Que vaut i² ?", ["1", "-1", "0", "i"], "-1"),
+            ("La partie réelle de z = 3 + 2i est :", ["3", "2", "2i", "5"], "3"),
+            ("La partie imaginaire de z = 3 + 2i est :", ["3", "2", "2i", "5"], "2"),
+            ("Le conjugué de 3 + 2i est :", ["3 - 2i", "3 + 2i", "-3 + 2i", "-3 - 2i"], "3 - 2i"),
+            ("Le module de z = 3 + 4i est :", ["5", "7", "1", "12"], "5"),
+            ("Si z = a + bi, |z|² =", ["a² + b²", "a² - b²", "a + b", "a² x b²"], "a² + b²"),
+            ("z x son conjugué =", ["|z|²", "0", "1", "z²"], "|z|²"),
+            ("Un nombre imaginaire pur a pour partie réelle :", ["0", "1", "i", "2"], "0"),
+            ("Pour résoudre z² + 1 = 0, on trouve :", ["z = i ou z = -i", "z = 1", "z = 0", "Pas de solution"], "z = i ou z = -i"),
+            ("La forme trigonométrique de z sert à :", ["Calculer facilement les puissances et produits", "Dessiner un carré", "Trouver une limite", "Résoudre une équation du 1er degré"], "Calculer facilement les puissances et produits"),
+        ],
         }
 
+        st.title("📝 Quiz")
         chapitre = st.selectbox("Chapitre :", list(QUIZ.keys()))
         questions = QUIZ[chapitre]
         st.subheader(chapitre)
@@ -105,8 +141,6 @@ else:
                 score += 1
         if st.button("Voir mon score et l'enregistrer"):
             st.success(f"{c['pseudo']}, ton score : {score} / {len(questions)}")
-            # On enregistre dans le classement
             st.session_state.classement.append({"pseudo": c['pseudo'], "chapitre": chapitre, "score": score})
             if score == len(questions):
                 st.balloons()
-            st.write("Va voir dans le menu -> Voir le Classement")
