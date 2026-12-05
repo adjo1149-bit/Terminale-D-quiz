@@ -23,6 +23,20 @@ if "page" not in st.session_state:
     st.session_state.page = "Quiz"
 if "debut_session" not in st.session_state:
     st.session_state.debut_session = time.time()
+def verifier_temps():
+    temps_data = charger("temps.json", {})
+    aujourd_hui = str(date.today())
+    if aujourd_hui not in temps_data:
+        temps_data[aujourd_hui] = 0
+    temps_utilise = temps_data[aujourd_hui] + (time.time() - st.session_state.debut_session)
+    temps_restant = 10800 - temps_utilise
+    if temps_restant <= 0:
+        st.error("Tu as deja utilise 3h aujourd'hui ! Reviens demain.")
+        st.stop()
+    h = int(temps_restant // 3600)
+    m = int((temps_restant % 3600) // 60)
+    st.info(f"Temps restant aujourd'hui : {h}h {m}min | Limite : 3h par jour")
+    return temps_data, aujourd_hui
 def classement_general():
     totaux = {}
     for s in st.session_state.classement:
@@ -77,14 +91,7 @@ if st.session_state.compte is None:
     st.write("A faire verifier par ton prof")
 if st.session_state.compte is not None:
     c = st.session_state.compte
-    temps_data = charger("temps.json", {})
-    aujourd_hui = str(date.today())
-    if aujourd_hui not in temps_data:
-        temps_data[aujourd_hui] = 0
-    temps_utilise = temps_data[aujourd_hui] + (time.time() - st.session_state.debut_session)
-    if temps_utilise > 10800:
-        st.error("Tu as deja utilise 3h aujourd'hui ! Reviens demain.")
-        st.stop()
+    verifier_temps()
     col1, col2, col3, col4, col5 = st.columns(5)
     with col1:
         if st.button("Accueil"):
@@ -148,8 +155,16 @@ if st.session_state.compte is not None:
             st.write("Pas encore de score.")
         else:
             for i, u in enumerate(liste):
+                if i == 0:
+                    medal = "🥇"
+                elif i == 1:
+                    medal = "🥈"
+                elif i == 2:
+                    medal = "🥉"
+                else:
+                    medal = f"{i+1}."
                 toi = " <- C'EST TOI" if u["pseudo"] == c['pseudo'] else ""
-                st.write(f"{i+1}. {u['pseudo']} - Total : {u['total']} pts | Moyenne : {u['moyenne']}/10 | Quiz : {u['nb_quiz']}{toi}")
+                st.write(f"{medal} **{u['pseudo']}** - Total : {u['total']} pts | Moyenne : {u['moyenne']}/10 | Quiz : {u['nb_quiz']}{toi}")
     if st.session_state.page == "Quiz":
         QUIZ = {
         "Maths 1 - Limites, Continuite, Suites, Derivation": [
