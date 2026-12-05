@@ -157,7 +157,7 @@ if st.session_state.compte is not None:
             for i, u in enumerate(liste):
                 toi = " <- C'EST TOI" if u["pseudo"] == c['pseudo'] else ""
                 st.write(f"{i+1}. {u['pseudo']} - Total : {u['total']} pts | Moyenne : {u['moyenne']}/10 | Quiz : {u['nb_quiz']}{toi}")
-                    if st.session_state.page == "Quiz":
+   if st.session_state.page == "Quiz":
         QUIZ = {
         "Maths 1 - Limites, Continuite, Suites, Derivation": [
             ("Si f est derivable en a, alors f est :", ["Continue en a", "Discontinue en a", "Constante", "Non definie"], "Continue en a"),
