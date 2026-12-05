@@ -188,10 +188,44 @@ else:
             ("Le cycle ovarien dure environ :", ["28 jours", "7 jours", "90 jours", "365 jours"], "28 jours"),
         ],
         }
-
         st.title("📝 Quiz")
-        chapitre = st.selectbox("Chapitre :", list(QUIZ.keys()))  # <-- TA LIGNE, juste après le }
-        questions = QUIZ[chapitre]
+
+        # --- ÉTAPE 1 : CHOISIR LA MATIÈRE ---
+        matiere = st.selectbox("1. Choisis ta matière :", ["Maths", "SVT", "Physique-Chimie"])
+
+        # --- ÉTAPE 2 : ON FILTRE LES CHAPITRES PAR MATIÈRE ---
+        if matiere == "Maths":
+            liste_chapitres = [k for k in QUIZ if k.startswith("Maths")]
+        elif matiere == "SVT":
+            liste_chapitres = [k for k in QUIZ if k.startswith("SVT")]
+        else:
+            liste_chapitres = [k for k in QUIZ if k.startswith("Physique") or k.startswith("Chimie")]
+
+        if len(liste_chapitres) == 0:
+            st.warning("Pas encore de chapitre pour cette matière. On l'ajoute bientôt !")
+        else:
+            chapitre = st.selectbox("2. Choisis ton chapitre :", liste_chapitres)
+            questions = QUIZ[chapitre]
+            st.subheader(chapitre)
+            st.write(f"{len(questions)} questions")
+
+            # --- ÉTAPE 3 : QUESTIONS AVEC RÉPONSES MÉLANGÉES ---
+            import random
+            score = 0
+            for i, (q, choix, bonne) in enumerate(questions):
+                # On mélange avec la question comme clé, pour que le mélange ne change pas à chaque clic
+                melange = choix.copy()
+                random.Random(q).shuffle(melange)
+                rep = st.radio(f"Q{i+1} : {q}", melange, key=f"{chapitre}_{i}")
+                if rep == bonne:
+                    score += 1
+
+            if st.button("Voir mon score et l'enregistrer"):
+                st.success(f"{c['pseudo']}, ton score : {score} / {len(questions)}")
+                st.session_state.classement.append({"pseudo": c['pseudo'], "chapitre": chapitre, "score": score})
+                sauvegarder("classement.json", st.session_state.classement)
+                if score == len(questions):
+                    st.balloons()
         st.subheader(chapitre)
         st.write(f"{len(questions)} questions")
         score = 0
