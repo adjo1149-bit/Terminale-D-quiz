@@ -189,8 +189,6 @@ else:
         ],
         }
 
-      }  # <-- fin du QUIZ, avec } 
-
         st.title("📝 Quiz")
         chapitre = st.selectbox("Chapitre :", list(QUIZ.keys()))  # <-- TA LIGNE, juste après le }
         questions = QUIZ[chapitre]
