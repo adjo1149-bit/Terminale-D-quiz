@@ -169,8 +169,8 @@ else:
             for i, u in enumerate(liste):
                 medal = "🥇" if i==0 else "🥈" if i==1 else "🥉" if i==2 else f"{i+1}."
                 toi = " ← C'EST TOI" if u["pseudo"] == c['pseudo'] else ""
-                st.write(f"{medal} **{u['pseudo']}** - Total : {u['total']} pts | Moyenne : {u['moyenne']}/10 | Quiz : {u['nb_quiz']}{toi}")
-        else:    
+                st.write(f"{medal} **{u['pseudo']}** - Total : {u['total']} pts | Moyenne : {u['moyenne']}/10 | Quiz : {u['nb_quiz']}{toi}"),
+       elif st.session_state.page == "Quiz":    
         QUIZ = {
         "Maths 1 - Limites, Continuité, Suites, Dérivation": [
             ("Si f est dérivable en a, alors f est :", ["Continue en a", "Discontinue en a", "Constante", "Non définie"], "Continue en a"),
