@@ -1,18 +1,24 @@
 import streamlit as st
 
 st.title("Terminale D - Réussite")
-st.write("Bienvenue ! Révise en t'amusant.")
+st.write("Test avec 2 questions")
 
-matiere = st.selectbox("Choisis ta matière", ["Maths", "Physique", "SVT"])
+# QUESTION 1
+st.subheader("Question 1 - Maths : Limite")
+q1 = st.radio("Quelle est la limite de 1/x quand x tend vers +infini ?", ["0", "1", "Infini", "Ça n'existe pas"])
+if st.button("Valider Question 1"):
+    if q1 == "0":
+        st.success("Bravo ! C'est juste ✅")
+    else:
+        st.error("Raté, essaye encore ❌")
 
-if matiere == "Maths":
-    st.write("Chapitre 1 : Continuité / Limite")
-    st.write("Chapitre 2 : Étude de fonction")
-    st.write("Chapitre 3 : Complexe")
-    st.write("Chapitre 4 : LN")
-elif matiere == "Physique":
-    st.write("Chapitre 1 : Cinématique d'un point")
-    st.write("Chapitre 2 : Gravitation")
-elif matiere == "SVT":
-    st.write("Chapitre 1 : Information génétique")
-    st.write("Chapitre 2 : Hérédité humaine") 
+st.write("---")
+
+# QUESTION 2
+st.subheader("Question 2 - Physique : Cinématique")
+q2 = st.radio("Si un objet va à vitesse constante, son accélération est :", ["0", "9.8", "Sa vitesse", "Infini"])
+if st.button("Valider Question 2"):
+    if q2 == "0":
+        st.success("Bravo ! C'est juste ✅")
+    else:
+        st.error("Raté, essaye encore ❌")
