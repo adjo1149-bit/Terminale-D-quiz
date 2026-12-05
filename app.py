@@ -151,10 +151,45 @@ else:
             ("Dans z' = a.z + b, |a| est :", ["Le rapport", "L'angle", "Le centre", "L'image"], "Le rapport"),
             ("Dans z' = a.z + b, arg(a) est :", ["L'angle", "Le rapport", "Le centre", "Le module"], "L'angle"),
         ],
+                "SVT 1 - Matériel génétique": [
+            ("Le support de l'information génétique est :", ["ADN", "Protéine", "Glucose", "ATP"], "ADN"),
+            ("L'ADN se trouve principalement dans :", ["Le noyau", "Le cytoplasme", "La membrane", "La vacuole"], "Le noyau"),
+            ("Une molécule d'ADN est formée de :", ["2 brins en double hélice", "1 brin simple", "3 brins", "4 brins"], "2 brins en double hélice"),
+            ("Les 4 bases de l'ADN sont :", ["A, T, C, G", "A, U, C, G", "A, T, C, U", "A, B, C, D"], "A, T, C, G"),
+            ("A s'apparie toujours avec :", ["T", "C", "G", "A"], "T"),
+            ("C s'apparie toujours avec :", ["G", "T", "A", "C"], "G"),
+            ("Un nucléotide est formé de :", ["Sucre + phosphate + base", "Sucre seulement", "Protéine + lipide", "Glucose + eau"], "Sucre + phosphate + base"),
+            ("La réplication de l'ADN permet :", ["De faire 2 copies identiques", "De détruire l'ADN", "De changer l'ADN", "De faire des protéines"], "De faire 2 copies identiques"),
+            ("L'ADN est le même dans :", ["Toutes les cellules d'un même individu", "Chaque cellule différente", "Seulement les gamètes", "Seulement le sang"], "Toutes les cellules d'un même individu"),
+            ("Le caryotype, c'est :", ["L'ensemble des chromosomes", "L'ensemble des gènes", "L'ensemble des protéines", "L'ensemble des cellules"], "L'ensemble des chromosomes"),
+        ],
+        "SVT 2 - Hérédité humaine": [
+            ("Un gène est :", ["Une portion d'ADN", "Toute la cellule", "Un chromosome entier", "Un gamète"], "Une portion d'ADN"),
+            ("Un allèle est :", ["Une version d'un gène", "Un chromosome", "Une cellule", "Une protéine"], "Une version d'un gène"),
+            ("Un individu a pour un gène :", ["2 allèles", "1 allèle", "3 allèles", "4 allèles"], "2 allèles"),
+            ("Si les 2 allèles sont identiques, on dit :", ["Homozygote", "Hétérozygote", "Diploïde", "Haploïde"], "Homozygote"),
+            ("Si les 2 allèles sont différents, on dit :", ["Hétérozygote", "Homozygote", "Diploïde", "Haploïde"], "Hétérozygote"),
+            ("Un allèle dominant :", ["S'exprime même s'il est seul", "Ne s'exprime jamais", "S'exprime seulement à 2", "Disparaît"], "S'exprime même s'il est seul"),
+            ("Un allèle récessif :", ["S'exprime seulement s'il est en double", "S'exprime toujours", "Ne s'exprime jamais", "Disparaît"], "S'exprime seulement s'il est en double"),
+            ("Le phénotype, c'est :", ["Ce qu'on voit / caractère observable", "Les gènes", "Les chromosomes", "L'ADN"], "Ce qu'on voit / caractère observable"),
+            ("Le génotype, c'est :", ["Les allèles qu'on possède", "Ce qu'on voit", "Les protéines", "Les cellules"], "Les allèles qu'on possède"),
+            ("L'échiquier de croisement sert à :", ["Prévoir les enfants possibles", "Dessiner une cellule", "Compter les chromosomes", "Faire une prise de sang"], "Prévoir les enfants possibles"),
+        ],
+        "SVT 3 - Gamétogenèse et cycles sexuels": [
+            ("Un gamète humain est :", ["Haploïde n", "Diploïde 2n", "4n", "3n"], "Haploïde n"),
+            ("La gamétogenèse, c'est :", ["La fabrication des gamètes", "La fabrication du sang", "La fabrication des os", "La fabrication des muscles"], "La fabrication des gamètes"),
+            ("Chez l'homme, les gamètes sont :", ["Les spermatozoïdes", "Les ovules", "Les ovocytes", "Les embryons"], "Les spermatozoïdes"),
+            ("Chez la femme, les gamètes sont :", ["Les ovules", "Les spermatozoïdes", "Les embryons", "Les zygotes"], "Les ovules"),
+            ("La méiose permet de passer de :", ["2n à n", "n à 2n", "n à n", "2n à 2n"], "2n à n"),
+            ("La méiose comprend :", ["2 divisions", "1 division", "3 divisions", "4 divisions"], "2 divisions"),
+            ("La spermatogenèse a lieu dans :", ["Les testicules", "Les ovaires", "L'utérus", "Les trompes"], "Les testicules"),
+            ("L'ovogenèse a lieu dans :", ["Les ovaires", "Les testicules", "L'utérus", "Les trompes"], "Les ovaires"),
+            ("L'ovulation, c'est :", ["La libération de l'ovocyte", "La fécondation", "La nidation", "La naissance"], "La libération de l'ovocyte"),
+            ("Le cycle ovarien dure environ :", ["28 jours", "7 jours", "90 jours", "365 jours"], "28 jours"),
+        ],
         }
 
-        st.title("📝 Quiz")
-        chapitre = st.selectbox("Chapitre :", list(QUIZ.keys()))
+chapitre = st.selectbox("Chapitre :", list(QUIZ.keys()))
         questions = QUIZ[chapitre]
         st.subheader(chapitre)
         st.write(f"{len(questions)} questions")
