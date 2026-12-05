@@ -22,7 +22,6 @@ if "classement" not in st.session_state:
 if "page" not in st.session_state:
     st.session_state.page = "Quiz"
 
-# --- CONNEXION ---
 if st.session_state.compte is None:
     st.title("🎓 Terminale D - Réussite")
     st.write("Apprendre + Jouer + Progresser")
@@ -59,7 +58,6 @@ if st.session_state.compte is None:
 
 else:
     c = st.session_state.compte
-    # MENU EN HAUT
     col1, col2, col3, col4 = st.columns(4)
     with col1:
         if st.button("🏠 Accueil"):
@@ -79,10 +77,8 @@ else:
     if st.session_state.page == "Accueil":
         st.title(f"Salut {c['prenom']} ! 👋")
         st.write("Bienvenue sur **Terminale D - Réussite**")
-        st.write("Maths 1 : 10 questions ✅")
-        st.write("Maths 2 : 10 questions ✅")
-        st.write("Maths 3 : 10 questions ✅")
-        st.write("Maths 4 : 10 questions ✅ - NOUVEAU")
+        st.write("Maths 1 à 4 : 10 questions chacun ✅")
+        st.write("Maths 5 : 10 questions ✅ - NOUVEAU")
 
     elif st.session_state.page == "Classement":
         st.title("🏆 Classement")
@@ -134,30 +130,4 @@ else:
         "Maths 4 - Log, Exp, Puissance": [
             ("Que vaut ln(e) ?", ["0", "1", "e", "10"], "1"),
             ("Que vaut ln(1) ?", ["0", "1", "e", "-1"], "0"),
-            ("Que vaut e^0 ?", ["0", "1", "e", "10"], "1"),
-            ("ln(a x b) =", ["ln(a) + ln(b)", "ln(a) x ln(b)", "ln(a) - ln(b)", "ln(a) / ln(b)"], "ln(a) + ln(b)"),
-            ("ln(a / b) =", ["ln(a) - ln(b)", "ln(a) + ln(b)", "ln(a) x ln(b)", "ln(b) - ln(a)"], "ln(a) - ln(b)"),
-            ("La dérivée de e^x est :", ["e^x", "x.e^x", "1/x", "ln(x)"], "e^x"),
-            ("La dérivée de ln(x) est :", ["1/x", "x", "e^x", "ln(x)"], "1/x"),
-            ("Si ln(x) = 2, alors x =", ["e²", "2e", "2", "e"], "e²"),
-            ("La fonction exp est :", ["Toujours positive", "Toujours négative", "Parfois négative", "Nulle"], "Toujours positive"),
-            ("a^n x a^m =", ["a^(n+m)", "a^(n x m)", "a^(n-m)", "a^n + a^m"], "a^(n+m)"),
-        ],
-        }
-
-        st.title("📝 Quiz")
-        chapitre = st.selectbox("Chapitre :", list(QUIZ.keys()))
-        questions = QUIZ[chapitre]
-        st.subheader(chapitre)
-        st.write(f"{len(questions)} questions")
-        score = 0
-        for i, (q, choix, bonne) in enumerate(questions):
-            rep = st.radio(f"Q{i+1} : {q}", choix, key=f"{chapitre}_{i}")
-            if rep == bonne:
-                score += 1
-        if st.button("Voir mon score et l'enregistrer"):
-            st.success(f"{c['pseudo']}, ton score : {score} / {len(questions)}")
-            st.session_state.classement.append({"pseudo": c['pseudo'], "chapitre": chapitre, "score": score})
-            sauvegarder("classement.json", st.session_state.classement)
-            if score == len(questions):
-                st.balloons()
+            ("Que vaut e^0 ?", ["0", "1", "e", "10"], "
