@@ -130,4 +130,42 @@ else:
         "Maths 4 - Log, Exp, Puissance": [
             ("Que vaut ln(e) ?", ["0", "1", "e", "10"], "1"),
             ("Que vaut ln(1) ?", ["0", "1", "e", "-1"], "0"),
-            ("Que vaut e^0 ?", ["0", "1", "e", "10"], "
+            ("Que vaut e^0 ?", ["0", "1", "e", "10"], "1"),
+            ("ln(a x b) =", ["ln(a) + ln(b)", "ln(a) x ln(b)", "ln(a) - ln(b)", "ln(a) / ln(b)"], "ln(a) + ln(b)"),
+            ("ln(a / b) =", ["ln(a) - ln(b)", "ln(a) + ln(b)", "ln(a) x ln(b)", "ln(b) - ln(a)"], "ln(a) - ln(b)"),
+            ("La dérivée de e^x est :", ["e^x", "x.e^x", "1/x", "ln(x)"], "e^x"),
+            ("La dérivée de ln(x) est :", ["1/x", "x", "e^x", "ln(x)"], "1/x"),
+            ("Si ln(x) = 2, alors x =", ["e²", "2e", "2", "e"], "e²"),
+            ("La fonction exp est :", ["Toujours positive", "Toujours négative", "Parfois négative", "Nulle"], "Toujours positive"),
+            ("a^n x a^m =", ["a^(n+m)", "a^(n x m)", "a^(n-m)", "a^n + a^m"], "a^(n+m)"),
+        ],
+        "Maths 5 - Similitudes directes": [
+            ("Une similitude directe :", ["Conserve les angles orientés", "Inverse les angles", "Change les angles", "Supprime les angles"], "Conserve les angles orientés"),
+            ("Une similitude de rapport k multiplie les longueurs par :", ["k", "k²", "1/k", "2k"], "k"),
+            ("Une similitude de rapport k multiplie les aires par :", ["k", "k²", "1/k", "2k"], "k²"),
+            ("Une rotation est une similitude de rapport :", ["1", "0", "2", "-1"], "1"),
+            ("Une homothétie de rapport 2 est une similitude de rapport :", ["2", "1", "0", "-2"], "2"),
+            ("Le centre d'une similitude directe est :", ["Un point fixe", "Toujours l'origine", "Un angle", "Une droite"], "Un point fixe"),
+            ("Si k = 1 et angle = 0, la similitude est :", ["Une translation", "Une rotation", "Une homothétie", "Une réflexion"], "Une translation"),
+            ("L'écriture complexe d'une similitude directe est de la forme :", ["z' = a.z + b avec a ≠ 0", "z' = a.barre(z) + b", "z' = z² + b", "z' = 1/z + b"], "z' = a.z + b avec a ≠ 0"),
+            ("Dans z' = a.z + b, |a| est :", ["Le rapport", "L'angle", "Le centre", "L'image"], "Le rapport"),
+            ("Dans z' = a.z + b, arg(a) est :", ["L'angle", "Le rapport", "Le centre", "Le module"], "L'angle"),
+        ],
+        }
+
+        st.title("📝 Quiz")
+        chapitre = st.selectbox("Chapitre :", list(QUIZ.keys()))
+        questions = QUIZ[chapitre]
+        st.subheader(chapitre)
+        st.write(f"{len(questions)} questions")
+        score = 0
+        for i, (q, choix, bonne) in enumerate(questions):
+            rep = st.radio(f"Q{i+1} : {q}", choix, key=f"{chapitre}_{i}")
+            if rep == bonne:
+                score += 1
+        if st.button("Voir mon score et l'enregistrer"):
+            st.success(f"{c['pseudo']}, ton score : {score} / {len(questions)}")
+            st.session_state.classement.append({"pseudo": c['pseudo'], "chapitre": chapitre, "score": score})
+            sauvegarder("classement.json", st.session_state.classement)
+            if score == len(questions):
+                st.balloons()
