@@ -1,16 +1,35 @@
 import streamlit as st
+import json
+import os
 st.set_page_config(page_title="Terminale D - Réussite", layout="wide")
 
+# --- Fonctions pour sauvegarder dans un fichier ---
+def charger(nom_fichier):
+    if os.path.exists(nom_fichier):
+        with open(nom_fichier, "r") as f:
+            return json.load(f)
+    return {}
+
+def sauvegarder(nom_fichier, data):
+    with open(nom_fichier, "w") as f:
+        json.dump(data, f)
+
+# On charge les comptes depuis le fichier, pas depuis la mémoire vide
 if "compte" not in st.session_state:
     st.session_state.compte = None
 if "comptes_crees" not in st.session_state:
-    st.session_state.comptes_crees = {}
+    st.session_state.comptes_crees = charger("comptes.json")
 if "classement" not in st.session_state:
-    st.session_state.classement = []
+    # classement est une liste, on gère à part
+    if os.path.exists("classement.json"):
+        with open("classement.json", "r") as f:
+            st.session_state.classement = json.load(f)
+    else:
+        st.session_state.classement = []
 if "page" not in st.session_state:
     st.session_state.page = "Quiz"
 
-# --- PAGE D'ACCUEIL + CONNEXION ---
+# --- PAGE CONNEXION ---
 if st.session_state.compte is None:
     st.title("🎓 Terminale D - Réussite")
     st.write("Apprendre + Jouer + Progresser")
@@ -26,10 +45,12 @@ if st.session_state.compte is None:
         if st.button("Créer mon compte et commencer"):
             if nom and prenom and pseudo and mdp:
                 if pseudo in st.session_state.comptes_crees:
-                    st.warning("Ce pseudo existe déjà")
+                    st.warning("Ce pseudo existe déjà, connecte-toi")
                 else:
-                    st.session_state.comptes_crees[pseudo] = {"nom": nom, "prenom": prenom, "classe": classe, "pseudo": pseudo, "mdp": mdp}
-                    st.session_state.compte = st.session_state.comptes_crees[pseudo]
+                    nouveau = {"nom": nom, "prenom": prenom, "classe": classe, "pseudo": pseudo, "mdp": mdp}
+                    st.session_state.comptes_crees[pseudo] = nouveau
+                    sauvegarder("comptes.json", st.session_state.comptes_crees)  # <-- ON SAUVEGARDE DANS LE FICHIER
+                    st.session_state.compte = nouveau
                     st.rerun()
             else:
                 st.warning("Remplis tout")
@@ -47,100 +68,45 @@ if st.session_state.compte is None:
 
 else:
     c = st.session_state.compte
-
-    # --- MENU EN HAUT COMME LES VRAIS SITES ---
     col1, col2, col3, col4 = st.columns(4)
     with col1:
         if st.button("🏠 Accueil"):
-            st.session_state.page = "Accueil"
-            st.rerun()
+            st.session_state.page = "Accueil"; st.rerun()
     with col2:
         if st.button("📝 Quiz"):
-            st.session_state.page = "Quiz"
-            st.rerun()
+            st.session_state.page = "Quiz"; st.rerun()
     with col3:
         if st.button("🏆 Classement"):
-            st.session_state.page = "Classement"
-            st.rerun()
+            st.session_state.page = "Classement"; st.rerun()
     with col4:
         if st.button("🚪 Déconnexion"):
-            st.session_state.compte = None
-            st.rerun()
+            st.session_state.compte = None; st.rerun()
     st.write("---")
     st.write(f"Connecté : **{c['pseudo']}** | Classe : **{c['classe']}**")
 
-    # --- PAGE ACCUEIL ---
     if st.session_state.page == "Accueil":
         st.title(f"Salut {c['prenom']} ! 👋")
         st.write("Bienvenue sur **Terminale D - Réussite**")
-        st.write("Choisis un Quiz en haut, fais ton score, et monte dans le Classement !")
-        st.write("Maths 1 : 10 questions ✅")
-        st.write("Maths 2 : 10 questions ✅")
-        st.write("Maths 3 : 10 questions ✅")
+        st.write("Maintenant ton compte est sauvegardé, même si on met à jour le site !")
+        st.write("Maths 1, 2, 3 : 10 questions chacun ✅")
 
-    # --- PAGE CLASSEMENT ---
     elif st.session_state.page == "Classement":
         st.title("🏆 Classement")
         if len(st.session_state.classement) == 0:
-            st.write("Pas encore de score. Fais un quiz !")
+            st.write("Pas encore de score.")
         else:
             tri = sorted(st.session_state.classement, key=lambda x: x["score"], reverse=True)
             for i, s in enumerate(tri):
                 st.write(f"{i+1}. **{s['pseudo']}** - {s['chapitre']} : {s['score']}/10")
 
-    # --- PAGE QUIZ ---
     else:
-        QUIZ = {
-        "Maths 1 - Limites, Continuité, Suites, Dérivation": [
-            ("Si f est dérivable en a, alors f est :", ["Continue en a", "Discontinue en a", "Constante", "Non définie"], "Continue en a"),
-            ("lim (1/x) quand x -> +infini vaut :", ["0", "1", "+infini", "-infini"], "0"),
-            ("Une suite arithmétique de raison r : chaque terme =", ["Précédent + r", "Précédent x r", "Précédent - r", "Précédent / r"], "Précédent + r"),
-            ("Une suite géométrique de raison q : chaque terme =", ["Précédent + q", "Précédent x q", "Précédent - q", "Précédent / q"], "Précédent x q"),
-            ("Si lim f(x) = f(a) quand x -> a, alors f est :", ["Continue en a", "Dérivable en a", "Périodique", "Constante"], "Continue en a"),
-            ("La dérivée de x² est :", ["2x", "x", "x²", "2"], "2x"),
-            ("La dérivée de 1/x est :", ["-1/x²", "1/x²", "ln(x)", "x"], "-1/x²"),
-            ("Si f'(x) > 0, alors f est :", ["Croissante", "Décroissante", "Constante", "Périodique"], "Croissante"),
-            ("Le théorème des valeurs intermédiaires sert à :", ["Montrer l'existence d'une solution de f(x)=m", "Calculer une dérivée", "Trouver une limite", "Dessiner une courbe"], "Montrer l'existence d'une solution de f(x)=m"),
-            ("Une fonction continue sur [a,b] et strictement monotone est :", ["Une bijection", "Une constante", "Périodique", "Discontinue"], "Une bijection"),
-        ],
-        "Maths 2 - Étude de fonctions": [
-            ("Si f'(x) > 0 sur un intervalle, f est :", ["Croissante", "Décroissante", "Constante", "Périodique"], "Croissante"),
-            ("Si f'(x) < 0 sur un intervalle, f est :", ["Croissante", "Décroissante", "Constante", "Périodique"], "Décroissante"),
-            ("Un point où f' s'annule en changeant de signe est :", ["Un extremum", "Une asymptote", "Un point de discontinuité", "Un zéro"], "Un extremum"),
-            ("Si f'(x) = 0 et f''(x) > 0, on a un :", ["Maximum", "Minimum", "Point d'inflexion", "Rien"], "Minimum"),
-            ("Une asymptote verticale a pour équation :", ["x = a", "y = a", "y = ax + b", "y = 0"], "x = a"),
-            ("Une asymptote horizontale a pour équation :", ["x = a", "y = l", "y = ax + b", "x = 0"], "y = l"),
-            ("La courbe de f et celle de f' : f' donne :", ["Les variations de f", "La valeur de f", "L'aire", "Le volume"], "Les variations de f"),
-            ("Pour étudier f, on commence par :", ["Son ensemble de définition", "Sa dérivée seconde", "Son graphe", "Son inverse"], "Son ensemble de définition"),
-            ("Si lim f(x) = +infini quand x -> a, la droite x = a est :", ["Asymptote verticale", "Asymptote horizontale", "Tangente", "Sécante"], "Asymptote verticale"),
-            ("Le tableau de variation résume :", ["Les limites et les variations", "Les couleurs", "Les valeurs de x", "Les unités"], "Les limites et les variations"),
-        ],
-        "Maths 3 - Nombres complexes": [
-            ("Que vaut i² ?", ["1", "-1", "0", "i"], "-1"),
-            ("La partie réelle de z = 3 + 2i est :", ["3", "2", "2i", "5"], "3"),
-            ("La partie imaginaire de z = 3 + 2i est :", ["3", "2", "2i", "5"], "2"),
-            ("Le conjugué de 3 + 2i est :", ["3 - 2i", "3 + 2i", "-3 + 2i", "-3 - 2i"], "3 - 2i"),
-            ("Le module de z = 3 + 4i est :", ["5", "7", "1", "12"], "5"),
-            ("Si z = a + bi, |z|² =", ["a² + b²", "a² - b²", "a + b", "a² x b²"], "a² + b²"),
-            ("z x son conjugué =", ["|z|²", "0", "1", "z²"], "|z|²"),
-            ("Un nombre imaginaire pur a pour partie réelle :", ["0", "1", "i", "2"], "0"),
-            ("Pour résoudre z² + 1 = 0, on trouve :", ["z = i ou z = -i", "z = 1", "z = 0", "Pas de solution"], "z = i ou z = -i"),
-            ("La forme trigonométrique de z sert à :", ["Calculer facilement les puissances et produits", "Dessiner un carré", "Trouver une limite", "Résoudre une équation du 1er degré"], "Calculer facilement les puissances et produits"),
-        ],
-        }
-
+        # --- ICI ON REMETTRA TES QUIZ Maths 1, 2, 3 ---
+        # Pour tester la sauvegarde, on met un petit quiz test
         st.title("📝 Quiz")
-        chapitre = st.selectbox("Chapitre :", list(QUIZ.keys()))
-        questions = QUIZ[chapitre]
-        st.subheader(chapitre)
-        st.write(f"{len(questions)} questions")
-        score = 0
-        for i, (q, choix, bonne) in enumerate(questions):
-            rep = st.radio(f"Q{i+1} : {q}", choix, key=f"{chapitre}_{i}")
-            if rep == bonne:
-                score += 1
-        if st.button("Voir mon score et l'enregistrer"):
-            st.success(f"{c['pseudo']}, ton score : {score} / {len(questions)}")
-            st.session_state.classement.append({"pseudo": c['pseudo'], "chapitre": chapitre, "score": score})
-            if score == len(questions):
-                st.balloons()
+        st.write("Teste d'abord la connexion : déconnecte-toi, reconnecte-toi, ton compte doit rester.")
+        st.write("Si ça marche, on remet Maths 1, 2, 3 + Maths 4.")
+        if st.button("Faire un score test 10/10"):
+            st.session_state.classement.append({"pseudo": c['pseudo'], "chapitre": "Test", "score": 10})
+            with open("classement.json", "w") as f:
+                json.dump(st.session_state.classement, f)
+            st.success("Score enregistré dans le fichier ! Va voir Classement.")
