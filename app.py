@@ -3,7 +3,7 @@ import json
 import os
 import random
 import time
-from datetime import datetime, date
+from datetime import date
 st.set_page_config(page_title="Terminale D - Reussite", layout="wide")
 def charger(nom, defaut):
     if os.path.exists(nom):
@@ -13,6 +13,7 @@ def charger(nom, defaut):
 def sauvegarder(nom, data):
     with open(nom, "w") as f:
         json.dump(data, f)
+AVATARS = ["🦁","🐯","🦅","🐬","🚀","👑","🎓","⚽","🔥","💎","🦄","🐺","🦋","⭐","🎮","🧠"]
 if "compte" not in st.session_state:
     st.session_state.compte = None
 if "comptes_crees" not in st.session_state:
@@ -23,28 +24,15 @@ if "page" not in st.session_state:
     st.session_state.page = "Quiz"
 if "debut_session" not in st.session_state:
     st.session_state.debut_session = time.time()
-def verifier_temps():
-    temps_data = charger("temps.json", {})
-    aujourd_hui = str(date.today())
-    if aujourd_hui not in temps_data:
-        temps_data[aujourd_hui] = 0
-    temps_utilise = temps_data[aujourd_hui] + (time.time() - st.session_state.debut_session)
-    temps_restant = 10800 - temps_utilise
-    if temps_restant <= 0:
-        st.error("Tu as deja utilise 3h aujourd'hui ! Reviens demain.")
-        st.stop()
-    h = int(temps_restant // 3600)
-    m = int((temps_restant % 3600) // 60)
-    st.info(f"Temps restant aujourd'hui : {h}h {m}min | Limite : 3h par jour")
-    return temps_data, aujourd_hui
 def classement_general():
     totaux = {}
     for s in st.session_state.classement:
         p = s["pseudo"]
         if p not in totaux:
-            totaux[p] = {"pseudo": p, "total": 0, "nb_quiz": 0}
+            totaux[p] = {"pseudo": p, "total": 0, "nb_quiz": 0, "avatar": s.get("avatar","⭐")}
         totaux[p]["total"] += s["score"]
         totaux[p]["nb_quiz"] += 1
+        totaux[p]["avatar"] = s.get("avatar", totaux[p]["avatar"])
     for v in totaux.values():
         v["moyenne"] = round(v["total"] / v["nb_quiz"], 1) if v["nb_quiz"] > 0 else 0
     liste = sorted(totaux.values(), key=lambda x: (x["total"], x["moyenne"]), reverse=True)
@@ -55,24 +43,41 @@ def mon_rang(pseudo):
         if u["pseudo"] == pseudo:
             return i+1, u, len(liste)
     return None, None, len(liste)
+def temps_restant_txt():
+    temps_data = charger("temps.json", {})
+    aujourd_hui = str(date.today())
+    if aujourd_hui not in temps_data:
+        temps_data[aujourd_hui] = 0
+    temps_utilise = temps_data[aujourd_hui] + (time.time() - st.session_state.debut_session)
+    restant = 10800 - temps_utilise
+    if restant <= 0:
+        st.error("Tu as deja utilise 3h aujourd'hui ! Reviens demain.")
+        st.stop()
+    h = int(restant // 3600)
+    m = int((restant % 3600) // 60)
+    return f"{h}h {m}min"
 if st.session_state.compte is None:
-    st.title("Terminale D - Reussite")
-    st.write("Apprendre + Jouer + Progresser")
-    st.write("Limite : 3h par jour")
+    st.markdown("<h1 style='text-align:center;'>🎓 Terminale D - Reussite</h1>", unsafe_allow_html=True)
+    st.markdown("<p style='text-align:center;'>Apprendre + Jouer + Progresser | Limite : 3h par jour</p>", unsafe_allow_html=True)
     st.write("---")
     choix = st.radio("Tu as deja un compte ?", ["Non, je cree mon compte", "Oui, j'ai deja un compte"])
     if choix == "Non, je cree mon compte":
-        nom = st.text_input("Nom")
-        prenom = st.text_input("Prenom")
-        classe = st.selectbox("Classe", ["Terminale D", "Terminale C", "Terminale A"])
-        pseudo = st.text_input("Pseudo")
-        mdp = st.text_input("Mot de passe", type="password")
-        if st.button("Creer mon compte"):
+        c1, c2 = st.columns(2)
+        with c1:
+            nom = st.text_input("Nom")
+            prenom = st.text_input("Prenom")
+            classe = st.selectbox("Classe", ["Terminale D", "Terminale C", "Terminale A"])
+        with c2:
+            pseudo = st.text_input("Pseudo")
+            mdp = st.text_input("Mot de passe", type="password")
+            avatar = st.selectbox("Choisis ton Avatar", AVATARS)
+            st.markdown(f"<h1 style='text-align:center; font-size:70px;'>{avatar}</h1>", unsafe_allow_html=True)
+        if st.button("Creer mon compte 🚀", use_container_width=True):
             if nom and prenom and pseudo and mdp:
                 if pseudo in st.session_state.comptes_crees:
                     st.warning("Ce pseudo existe deja")
                 else:
-                    nouveau = {"nom": nom, "prenom": prenom, "classe": classe, "pseudo": pseudo, "mdp": mdp}
+                    nouveau = {"nom": nom, "prenom": prenom, "classe": classe, "pseudo": pseudo, "mdp": mdp, "avatar": avatar}
                     st.session_state.comptes_crees[pseudo] = nouveau
                     sauvegarder("comptes.json", st.session_state.comptes_crees)
                     st.session_state.compte = nouveau
@@ -82,73 +87,118 @@ if st.session_state.compte is None:
     if choix == "Oui, j'ai deja un compte":
         pseudo2 = st.text_input("Ton Pseudo")
         mdp2 = st.text_input("Ton Mot de passe", type="password")
-        if st.button("Entrer dans mon compte"):
+        if st.button("Entrer dans mon compte ✅", use_container_width=True):
             if pseudo2 in st.session_state.comptes_crees and st.session_state.comptes_crees[pseudo2]["mdp"] == mdp2:
                 st.session_state.compte = st.session_state.comptes_crees[pseudo2]
+                if "avatar" not in st.session_state.compte:
+                    st.session_state.compte["avatar"] = "⭐"
                 st.rerun()
             else:
                 st.error("Pseudo ou mot de passe faux")
     st.write("A faire verifier par ton prof")
 if st.session_state.compte is not None:
     c = st.session_state.compte
-    verifier_temps()
+    avatar_moi = c.get("avatar", "⭐")
+    rang, mes_stats, total_joueurs = mon_rang(c['pseudo'])
+    temps_txt = temps_restant_txt()
+    # --- BARRE DU HAUT ATTIRANTE ---
+    st.markdown(f"""
+    <div style='background:linear-gradient(90deg,#6a11cb,#2575fc); padding:15px; border-radius:15px; color:white;'>
+        <div style='display:flex; align-items:center; gap:15px;'>
+            <div style='font-size:55px;'>{avatar_moi}</div>
+            <div>
+                <h2 style='margin:0; color:white;'>{c['prenom']} {c['nom']} • @{c['pseudo']}</h2>
+                <p style='margin:0; color:white;'>Classe : {c['classe']} | {temps_txt} restant aujourd'hui ⏳</p>
+            </div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+    st.write("")
+    k1, k2, k3, k4 = st.columns(4)
+    with k1:
+        st.metric("🏆 Rang", f"{rang}/{total_joueurs}" if rang else "Pas encore")
+    with k2:
+        st.metric("⭐ Moyenne", f"{mes_stats['moyenne']}/10" if rang else "0/10")
+    with k3:
+        st.metric("💎 Total Points", f"{mes_stats['total']} pts" if rang else "0 pts")
+    with k4:
+        st.metric("📚 Quiz Faits", f"{mes_stats['nb_quiz']}" if rang else "0")
+    st.write("")
     col1, col2, col3, col4, col5 = st.columns(5)
     with col1:
-        if st.button("Accueil"):
+        if st.button("🏠 Accueil", use_container_width=True):
             st.session_state.page = "Accueil"
             st.rerun()
     with col2:
-        if st.button("Quiz"):
+        if st.button("🎮 Quiz", use_container_width=True):
             st.session_state.page = "Quiz"
             st.rerun()
     with col3:
-        if st.button("Classement"):
+        if st.button("🏆 Classement", use_container_width=True):
             st.session_state.page = "Classement"
             st.rerun()
     with col4:
-        if st.button("Profil"):
+        if st.button("👤 Profil", use_container_width=True):
             st.session_state.page = "Profil"
             st.rerun()
     with col5:
-        if st.button("Deconnexion"):
+        if st.button("🚪 Deconnexion", use_container_width=True):
             st.session_state.compte = None
             st.rerun()
     st.write("---")
-    rang, mes_stats, total_joueurs = mon_rang(c['pseudo'])
-    if rang:
-        st.write(f"Connecte : {c['pseudo']} | Classe : {c['classe']} | Rang : {rang}/{total_joueurs} | Total : {mes_stats['total']} pts")
-    else:
-        st.write(f"Connecte : {c['pseudo']} | Classe : {c['classe']} | Fais ton 1er quiz pour avoir un rang !")
     if st.session_state.page == "Accueil":
-        st.title(f"Salut {c['prenom']} !")
+        st.title(f"Salut {c['prenom']} {avatar_moi} !")
         st.write("Bienvenue sur Terminale D - Reussite")
-        st.write("Maths : Maths 1 a 5 - 50 questions")
-        st.write("SVT : SVT 1 a 3 - 30 questions")
-        st.write("Physique-Chimie : bientot")
-        st.write("Tu as droit a 3h par jour sur l'appli.")
+        a1, a2, a3 = st.columns(3)
+        with a1:
+            st.info("📐 **Maths**\n\nMaths 1 a 5\n50 questions")
+        with a2:
+            st.success("🧬 **SVT**\n\nSVT 1 a 3\n30 questions")
+        with a3:
+            st.warning("⚗️ **Physique-Chimie**\n\nBientot !")
+        st.write("")
         if rang:
-            st.success(f"Ton rang : {rang} sur {total_joueurs} | Total : {mes_stats['total']} pts | Moyenne : {mes_stats['moyenne']}/10")
-    if st.session_state.page == "Profil":
-        st.title(f"Profil de {c['pseudo']}")
-        st.write(f"Nom : {c['prenom']} {c['nom']}")
-        st.write(f"Classe : {c['classe']}")
-        st.write(f"Pseudo : {c['pseudo']}")
-        st.write("---")
-        if rang:
-            st.subheader("Mes stats generales")
-            st.write(f"Rang : {rang} / {total_joueurs}")
-            st.write(f"Total : {mes_stats['total']} points")
-            st.write(f"Moyenne : {mes_stats['moyenne']} / 10")
-            st.write(f"Quiz faits : {mes_stats['nb_quiz']}")
-            st.write("---")
-            st.subheader("Mon historique")
-            mes_scores = [s for s in st.session_state.classement if s["pseudo"] == c['pseudo']]
-            for s in reversed(mes_scores):
-                st.write(f"- {s['chapitre']} : {s['score']}/10")
+            st.success(f"🔥 Continue {c['prenom']} ! Tu es {rang}e sur {total_joueurs}. Ton objectif : etre 1er !")
         else:
-            st.write("Tu n'as pas encore fait de quiz.")
+            st.info("👉 Fais ton 1er quiz pour avoir ton rang et ton avatar dans le classement !")
+    if st.session_state.page == "Profil":
+        p1, p2 = st.columns([1,2])
+        with p1:
+            st.markdown(f"<h1 style='text-align:center; font-size:100px;'>{avatar_moi}</h1>", unsafe_allow_html=True)
+            st.markdown(f"<h3 style='text-align:center;'>@{c['pseudo']}</h3>", unsafe_allow_html=True)
+            st.write(f"**Nom :** {c['prenom']} {c['nom']}")
+            st.write(f"**Classe :** {c['classe']}")
+            st.write(f"**Avatar :** {avatar_moi}")
+            nouvel_avatar = st.selectbox("Changer d'avatar", AVATARS, index=AVATARS.index(avatar_moi) if avatar_moi in AVATARS else 0)
+            if st.button("Sauvegarder mon avatar"):
+                st.session_state.compte["avatar"] = nouvel_avatar
+                st.session_state.comptes_crees[c['pseudo']]["avatar"] = nouvel_avatar
+                sauvegarder("comptes.json", st.session_state.comptes_crees)
+                st.rerun()
+        with p2:
+            st.subheader("📊 Mes Stats")
+            if rang:
+                st.metric("Rang", f"{rang} / {total_joueurs}")
+                st.metric("Moyenne", f"{mes_stats['moyenne']} / 10")
+                st.metric("Total", f"{mes_stats['total']} points")
+                st.metric("Quiz faits", f"{mes_stats['nb_quiz']}")
+                st.write("---")
+                st.subheader("🕘 Mon Historique")
+                mes_scores = [s for s in st.session_state.classement if s["pseudo"] == c['pseudo']]
+                for s in reversed(mes_scores):
+                    if s["score"] == 10:
+                        med = "🥇"
+                    elif s["score"] >= 7:
+                        med = "🥈"
+                    elif s["score"] >= 5:
+                        med = "🥉"
+                    else:
+                        med = "📝"
+                    st.write(f"{med} {s['chapitre']} : **{s['score']}/10**")
+            else:
+                st.write("Tu n'as pas encore fait de quiz.")
     if st.session_state.page == "Classement":
-        st.title("Classement General")
+        st.title("🏆 Classement General")
         st.write("On additionne tous tes scores.")
         liste = classement_general()
         if len(liste) == 0:
@@ -163,8 +213,13 @@ if st.session_state.compte is not None:
                     medal = "🥉"
                 else:
                     medal = f"{i+1}."
-                toi = " <- C'EST TOI" if u["pseudo"] == c['pseudo'] else ""
-                st.write(f"{medal} **{u['pseudo']}** - Total : {u['total']} pts | Moyenne : {u['moyenne']}/10 | Quiz : {u['nb_quiz']}{toi}")
+                toi = "  ← C'EST TOI 🔥" if u["pseudo"] == c['pseudo'] else ""
+                av = u.get("avatar","⭐")
+                st.markdown(f"""
+                <div style='background:#f0f2f6; padding:10px; border-radius:10px; margin-bottom:8px;'>
+                    <b style='font-size:20px;'>{medal} {av} {u['pseudo']}</b> — Total : <b>{u['total']} pts</b> | Moyenne : <b>{u['moyenne']}/10</b> | Quiz : {u['nb_quiz']} {toi}
+                </div>
+                """, unsafe_allow_html=True)
     if st.session_state.page == "Quiz":
         QUIZ = {
         "Maths 1 - Limites, Continuite, Suites, Derivation": [
